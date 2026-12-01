@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulk WebP Optimizer - Web Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Bulk WebP Optimizer</h1>
+          <span class="brand-subtitle">High-Efficiency Image Batch Studio</span>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="badge-pill">
+          <span class="status-dot"></span>
+          <span>Engine: Python 3.14 + Pillow</span>
+        </div>
+        <button id="themeToggleBtn" class="btn-icon" title="Toggle Theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Mode Switcher Tabs -->
+      <div class="mode-switcher-bar">
+        <button type="button" class="mode-tab active" id="modeFolderTab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>📁 Batch Folder Mode</span>
+        </button>
+        <button type="button" class="mode-tab" id="modeDragDropTab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>⚡ Drag & Drop Files Mode (1, 2, 3... Images)</span>
+        </button>
+      </div>
+
+      <!-- Quick Project Presets Bar (Folder Mode Only) -->
+      <div id="folderModePresetsContainer">
+        <section class="card preset-card">
+          <div class="preset-inner">
+            <div class="preset-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>Quick Local Projects:</span>
+            </div>
+            <select id="presetSelect" class="select-input">
+              <option value="">Select a detected local project...</option>
+            </select>
+            <button id="applyPresetBtn" class="btn btn-secondary">Apply Project</button>
+          </div>
+        </section>
+
+        <!-- Path Selection Section -->
+        <section class="card paths-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="step-num">1</span>
+              <div>
+                <h2 class="card-title">Directory Configuration</h2>
+                <p class="card-description">Specify source directory to scan and output location for converted WebP assets.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="path-grid">
+            <!-- Source Folder -->
+            <div class="form-group">
+              <label for="sourceInput" class="form-label">
+                <span>Source Folder (Original Images)</span>
+                <span class="badge-tag" id="sourceScanBadge">Not scanned</span>
+              </label>
+              <div class="input-action-row">
+                <input type="text" id="sourceInput" class="text-input" placeholder="C:\xampp\htdocs\my-site\images" spellcheck="false" autocomplete="off">
+                <button id="browseSourceBtn" class="btn btn-browse" title="Choose folder in Windows Explorer">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>Browse...</span>
+                </button>
+                <button id="scanSourceBtn" class="btn btn-secondary" title="Re-scan directory">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                  </svg>
+                  <span>Scan</span>
+                </button>
+              </div>
+              <div id="sourceDetails" class="path-info-box">
+                Enter or browse to a valid image folder to preview files and size.
+              </div>
+            </div>
+
+            <!-- Output Folder -->
+            <div class="form-group">
+              <label for="outputInput" class="form-label">
+                <span>Destination Folder (WebP Output)</span>
+                <span class="badge-tag safe-tag">Preserves Subfolders</span>
+              </label>
+              <div class="input-action-row">
+                <input type="text" id="outputInput" class="text-input" placeholder="C:\xampp\htdocs\my-site\images\webp-optimized" spellcheck="false" autocomplete="off">
+                <button id="browseOutputBtn" class="btn btn-browse" title="Choose output folder">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>Browse...</span>
+                </button>
+                <button id="openOutputFolderBtn" class="btn btn-secondary" title="Open directory in Windows Explorer">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                  <span>Open in Explorer</span>
+                </button>
+              </div>
+              <div id="outputDetails" class="path-info-box">
+                Original images will never be modified. Destination files are saved here.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Drag & Drop Mode View (Shown when Drag & Drop Tab Active) -->
+      <div id="dragDropModeView" style="display: none;">
+        <section class="card dropzone-card">
+          <div class="dropzone-area" id="dropArea">
+            <input type="file" id="filePickerInput" multiple accept="image/*,.webp,.avif,.jfif" style="display: none;">
+            <div class="dropzone-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <h3 class="dropzone-title">Drop 1, 2, 3 or Multiple Images Here</h3>
+            <p class="dropzone-subtitle">
+              Drag files directly from Windows Explorer, or <button type="button" class="link-btn" id="browseFilesBtn">Browse Images from PC</button>
+            </p>
+            <div class="format-badges">
+              <span>JPG</span> <span>PNG</span> <span>WEBP</span> <span>GIF</span> <span>BMP</span> <span>TIFF</span> <span>AVIF</span>
+            </div>
+          </div>
+
+          <!-- Pending Selected Files Bar -->
+          <div id="pendingFilesSection" class="pending-files-bar" style="display: none;">
+            <div class="pending-header">
+              <div class="pending-count" id="pendingCountText">0 files ready</div>
+              <div class="pending-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="clearFilesBtn">Clear</button>
+                <button type="button" class="btn btn-primary" id="convertFilesBtn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <span>Convert Files to WebP</span>
+                </button>
+              </div>
+            </div>
+            <div class="pending-files-grid" id="pendingFilesGrid"></div>
+          </div>
+        </section>
+
+        <!-- Drag & Drop Converted Results -->
+        <section class="card drop-results-card" id="dropResultsCard" style="display: none;">
+          <div class="results-header">
+            <div class="results-title-group">
+              <h2 class="card-title">Converted Images</h2>
+              <div class="table-stats-pill" id="dropStatsPill">0 files converted</div>
+            </div>
+            <div class="results-controls">
+              <a id="downloadAllZipBtn" class="btn btn-primary" style="display: none;" download="converted_webp_images.zip">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                  <rect x="1" y="3" width="22" height="5"></rect>
+                  <line x1="10" y1="12" x2="14" y2="12"></line>
+                </svg>
+                <span>Download All as ZIP</span>
+              </a>
+            </div>
+          </div>
+          <div class="drop-results-table-wrapper">
+            <table class="data-table" id="dropResultsTable">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>Image</th>
+                  <th style="width: 130px;">Original Size</th>
+                  <th style="width: 130px;">WebP Size</th>
+                  <th style="width: 130px;">Savings</th>
+                  <th style="width: 110px; text-align: center;">Preview</th>
+                  <th style="width: 140px; text-align: right;">Download</th>
+                </tr>
+              </thead>
+              <tbody id="dropResultsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Conversion Settings Section -->
+      <section class="card settings-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="step-num">2</span>
+            <div>
+              <h2 class="card-title">Compression & Optimization Settings</h2>
+              <p class="card-description">Fine-tune quality, lossless encoding, resizing, and metadata retention.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Quality Slider -->
+          <div class="setting-item quality-box">
+            <div class="setting-header">
+              <label for="qualitySlider" class="setting-title">WebP Quality</label>
+              <span id="qualityValDisplay" class="value-highlight">80%</span>
+            </div>
+            <input type="range" id="qualitySlider" min="1" max="100" value="80" class="range-slider">
+            <div class="preset-chips">
+              <button type="button" class="chip" data-quality="65">Max Save (65%)</button>
+              <button type="button" class="chip active" data-quality="80">Balanced (80%)</button>
+              <button type="button" class="chip" data-quality="90">High Quality (90%)</button>
+            </div>
+          </div>
+
+          <!-- Max Width Resizing -->
+          <div class="setting-item">
+            <label for="maxWidthSelect" class="setting-title">Max Dimension (Downscale)</label>
+            <select id="maxWidthSelect" class="select-input">
+              <option value="0">Keep Original Dimensions</option>
+              <option value="1920">Max 1920px (Full HD Web Standard)</option>
+              <option value="2560">Max 2560px (2K Retina Display)</option>
+              <option value="1280">Max 1280px (Mobile / Blog / Product)</option>
+              <option value="800">Max 800px (Thumbnails / E-commerce Cards)</option>
+            </select>
+            <p class="setting-hint">Scales down large camera photos while preserving aspect ratio.</p>
+          </div>
+
+          <!-- Toggles -->
+          <div class="setting-item toggles-box">
+            <label class="toggle-control">
+              <input type="checkbox" id="overwriteCheck" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">
+                <strong>Overwrite Existing Outputs</strong>
+                <small>Replace existing WebP files in output folder</small>
+              </span>
+            </label>
+
+            <label class="toggle-control">
+              <input type="checkbox" id="losslessCheck">
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">
+                <strong>Lossless Mode</strong>
+                <small>Pixel-perfect compression (best for UI logos & icons)</small>
+              </span>
+            </label>
+
+            <label class="toggle-control">
+              <input type="checkbox" id="stripExifCheck">
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">
+                <strong>Strip EXIF Metadata</strong>
+                <small>Removes camera tags for privacy and maximum size reduction</small>
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Key Metrics: Before vs After Size Analytics -->
+      <section class="metrics-grid">
+        <!-- Scanned Images -->
+        <div class="metric-card">
+          <div class="metric-icon icon-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label">Total Images Scanned</span>
+            <div class="metric-value-row">
+              <span id="metricTotalFiles" class="metric-val">0</span>
+              <span class="metric-unit">files</span>
+            </div>
+            <div id="metricExtBreakdown" class="metric-sub">No files loaded</div>
+          </div>
+        </div>
+
+        <!-- Before Conversion Size -->
+        <div class="metric-card highlight-before">
+          <div class="metric-icon icon-orange">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label">Total Size (Before Conversion)</span>
+            <div class="metric-value-row">
+              <span id="metricBeforeSize" class="metric-val">0 B</span>
+            </div>
+            <div id="metricBeforeSub" class="metric-sub">Original file size on disk</div>
+          </div>
+        </div>
+
+        <!-- After Conversion Size -->
+        <div class="metric-card highlight-after">
+          <div class="metric-icon icon-emerald">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label">Total Size (After Conversion)</span>
+            <div class="metric-value-row">
+              <span id="metricAfterSize" class="metric-val">0 B</span>
+            </div>
+            <div id="metricAfterSub" class="metric-sub">WebP compressed size</div>
+          </div>
+        </div>
+
+        <!-- Total Saved Space -->
+        <div class="metric-card highlight-savings">
+          <div class="metric-icon icon-purple">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label">Total Disk Space Saved</span>
+            <div class="metric-value-row">
+              <span id="metricSavedSize" class="metric-val">0 B</span>
+              <span id="metricSavedPercent" class="savings-badge">0%</span>
+            </div>
+            <div id="metricSavedSub" class="metric-sub">Bandwidth & speed boost</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action & Progress Bar Controls (Folder Mode Only) -->
+      <div id="folderModeActionContainer">
+        <section class="card action-bar-card">
+          <div class="action-top-row">
+            <div class="action-buttons">
+              <button id="startConvertBtn" class="btn btn-primary btn-large">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Start Batch Conversion</span>
+              </button>
+              <button id="pauseConvertBtn" class="btn btn-secondary btn-large" style="display: none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16"></rect>
+                  <rect x="14" y="4" width="4" height="16"></rect>
+                </svg>
+                <span>Pause</span>
+              </button>
+              <button id="resumeConvertBtn" class="btn btn-secondary btn-large" style="display: none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Resume</span>
+              </button>
+              <button id="cancelConvertBtn" class="btn btn-danger btn-large" style="display: none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+                <span>Cancel</span>
+              </button>
+            </div>
+
+            <div class="action-secondary">
+              <button id="downloadReportBtn" class="btn btn-outline" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download CSV Report</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-container">
+            <div class="progress-info-row">
+              <div class="progress-status-badge" id="jobStatusBadge">Ready</div>
+              <div class="progress-current-file" id="currentFileTicker">Select folders and click Start Conversion</div>
+              <div class="progress-percentage" id="progressPercentageText">0%</div>
+            </div>
+            <div class="progress-track">
+              <div id="progressBarFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-meta-row">
+              <span id="progressCounts">Processed: 0 / 0</span>
+              <span id="progressTime">Elapsed: 0.0s | Remaining: --</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results Table -->
+        <section class="card results-card">
+          <div class="results-header">
+            <div class="results-title-group">
+              <h2 class="card-title">Processed Assets & Conversion Log</h2>
+              <div class="table-stats-pill">
+                <span id="tableCountBadge">0 files processed</span>
+              </div>
+            </div>
+
+            <div class="results-controls">
+              <!-- Search Filter -->
+              <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="tableSearchInput" placeholder="Filter by filename..." class="search-input">
+              </div>
+
+              <!-- Status Tabs -->
+              <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">All</button>
+                <button class="filter-tab" data-filter="converted">Converted</button>
+                <button class="filter-tab" data-filter="skipped">Skipped</button>
+                <button class="filter-tab" data-filter="failed">Failed</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conversion Table -->
+          <div class="table-responsive">
+            <table class="data-table" id="conversionTable">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>File Path</th>
+                  <th style="width: 130px;">Original Size</th>
+                  <th style="width: 130px;">WebP Size</th>
+                  <th style="width: 130px;">Savings</th>
+                  <th style="width: 120px;">Status</th>
+                  <th style="width: 110px; text-align: center;">Preview</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr class="empty-row">
+                  <td colspan="7">No conversion activity yet. Click "Start Batch Conversion" above.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Terminal / Console Logs Drawer -->
+        <details class="card logs-drawer">
+          <summary class="logs-summary">
+            <div class="logs-summary-content">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              <span>Live Server & Conversion Logs</span>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="logs-console" id="logsConsole">
+            <div class="log-entry log-system">Console initialized. Ready for operations.</div>
+          </div>
+        </details>
+      </div>
+    </main>
+  </div>
+
+  <!-- Interactive Before vs After Split Image Comparison Modal -->
+  <div id="comparisonModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title" id="modalFileName">hero-banner.jpg</h3>
+          <span class="modal-stats" id="modalStats">Original: 1.8 MB → WebP: 320 KB (-82.2%)</span>
+        </div>
+        <button id="closeModalBtn" class="btn-icon" title="Close Preview">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="comparison-container" id="comparisonContainer">
+          <!-- WebP Image (After - Full Width Base) -->
+          <img id="modalWebpImage" class="comp-img comp-after" alt="WebP (After)">
+          <span class="comp-label label-after">WebP (Optimized)</span>
+
+          <!-- Original Image (Before - Clipped Top Layer) -->
+          <div class="comp-before-wrapper" id="beforeWrapper">
+            <img id="modalOriginalImage" class="comp-img comp-before" alt="Original (Before)">
+            <span class="comp-label label-before">Original</span>
+          </div>
+
+          <!-- Interactive Split Drag Handle -->
+          <div class="comp-slider-handle" id="sliderHandle">
+            <div class="handle-arrow-left">◀</div>
+            <div class="handle-bar"></div>
+            <div class="handle-arrow-right">▶</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="modal-tip">💡 Drag the center handle left and right to inspect visual quality and compression.</span>
+        <button class="btn btn-secondary" id="modalCloseBtnFooter">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
